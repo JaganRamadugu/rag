@@ -1,0 +1,19 @@
+# Secrets & local environment overrides (NEVER commit real keys)
+.env
+.env.local
+.env.*.local
+
+# Python virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Generated vector index & model cache (rebuilt via scripts/build_index.py or startup)
+storage/
+
+# OS / Editor artifacts
+.DS_Store
+Thumbs.db

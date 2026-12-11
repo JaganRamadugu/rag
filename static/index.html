@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vespera Cloud RAG Assistant</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon">V</div>
+        <div>
+          <h1>Vespera Docs AI</h1>
+          <p class="brand-sub">KestrelMesh v4.2 Knowledge Base</p>
+        </div>
+      </div>
+
+      <div class="status-card" id="statusCard">
+        <div class="status-row">
+          <span class="dot dot-loading" id="statusDot"></span>
+          <span id="statusText">Checking pipeline...</span>
+        </div>
+        <div class="status-meta" id="statusMeta">FAISS + BM25 Hybrid Retrieval</div>
+      </div>
+
+      <section class="sidebar-section">
+        <h2>Test Retrieval Queries</h2>
+        <div class="prompt-list">
+          <button class="prompt-btn" data-query="Which port and protocol does KestrelMesh v4.2 use between control planes?">
+            KestrelWire port &amp; protocol
+          </button>
+          <button class="prompt-btn" data-query="What causes ERR_KM_4209 and how do I fix it?">
+            Troubleshoot ERR_KM_4209
+          </button>
+          <button class="prompt-btn" data-query="What is the drain timeout and command for promoting a regional failover?">
+            Failover CLI &amp; drain timeout
+          </button>
+          <button class="prompt-btn" data-query="How many days are cold audit archives retained, and what is the Sev-1 ack SLA?">
+            Audit retention &amp; Sev-1 SLA
+          </button>
+          <button class="prompt-btn prompt-btn-oot" data-query="Who won the 2022 FIFA World Cup and what is the capital of France?">
+            Out-of-scope test ("I don't know")
+          </button>
+        </div>
+      </section>
+
+      <section class="sidebar-section docs-section">
+        <div class="section-header">
+          <h2>Indexed Documents</h2>
+          <label class="upload-label" title="Upload a .md or .txt document to re-index">
+            + Add Doc
+            <input type="file" id="docUploadInput" accept=".md,.txt" hidden />
+          </label>
+        </div>
+        <ul class="doc-list" id="docList">
+          <li class="doc-empty">Loading documents...</li>
+        </ul>
+      </section>
+    </aside>
+
+    <main class="chat-main">
+      <header class="chat-header">
+        <div class="header-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle sidebar">☰</button>
+          <div>
+            <span class="header-title">Grounded Engineering Assistant</span>
+            <span class="header-badge" id="modelBadge">Model: loading...</span>
+          </div>
+        </div>
+        <div class="header-controls">
+          <label class="topk-control">
+            Top-K
+            <select id="topKSelect">
+              <option value="3">3</option>
+              <option value="4" selected>4</option>
+              <option value="6">6</option>
+            </select>
+          </label>
+          <button class="secondary-btn" id="clearChatBtn">Clear Chat</button>
+        </div>
+      </header>
+
+      <div id="errorBanner" class="error-banner hidden" role="alert">
+        <div class="error-content">
+          <strong>Request Failed:</strong>
+          <span id="errorMessage"></span>
+        </div>
+        <div class="error-actions">
+          <button id="retryBtn" class="retry-btn hidden">Retry</button>
+          <button id="dismissErrorBtn" class="dismiss-btn" aria-label="Dismiss error">✕</button>
+        </div>
+      </div>
+
+      <section class="messages" id="messages">
+        <div class="welcome-card">
+          <h2>Ask anything about Vespera Cloud &amp; KestrelMesh v4.2</h2>
+          <p>
+            Every answer is retrieved via <strong>FAISS dense vectors</strong> + <strong>BM25 lexical scoring</strong>
+            over the local Markdown knowledge base, then synthesized with strict grounding and citation prompts.
+          </p>
+          <p class="welcome-hint">
+            Try a prompt from the left sidebar—including the out-of-scope query—or inspect any indexed document to verify retrieval accuracy.
+          </p>
+        </div>
+      </section>
+
+      <form class="composer" id="chatForm">
+        <textarea
+          id="chatInput"
+          rows="1"
+          placeholder="Ask about KestrelWire ports, ERR_KM_* codes, vsp CLI commands, SLAs, or pricing..."
+          maxlength="2000"
+          required
+        ></textarea>
+        <button type="submit" id="sendBtn" class="send-btn">
+          <span id="sendBtnText">Send</span>
+        </button>
+      </form>
+    </main>
+  </div>
+
+  <!-- Document Preview Modal -->
+  <div id="docModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 id="modalTitle">Document Preview</h3>
+        <button id="closeModalBtn" class="dismiss-btn" aria-label="Close preview">✕</button>
+      </div>
+      <pre class="modal-body" id="modalBody"></pre>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
